@@ -1,0 +1,60 @@
+package br.com.fiap.menuhub.repositories;
+
+import br.com.fiap.menuhub.entities.User;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+import java.util.Set;
+
+@Repository
+public class UserRepositoryImpl implements  UserRepository {
+
+    private static final Set<String> ALLOWED_EXISTS_FIELDS = Set.of("email", "username");
+
+    private final JdbcClient jdbcClient;
+
+    public UserRepositoryImpl(JdbcClient jdbcClient) {
+        this.jdbcClient = jdbcClient;
+    }
+
+    @Override
+    public User save(User user) {
+        Long generatedId = this.jdbcClient
+                .sql("INSERT INTO users " +
+                        "(name, email, username, password, last_update, street_address, number_address, complement_address, city_address, state_address, zipcode_address, user_type) " +
+                        "VALUES (:name, :email, :username, :password, :last_update, :street_address, :number_address, :complement_address, :city_address, :state_address, :zipcode_address, :user_type)" +
+                        "RETURNING id;")
+                .param("name", user.getName())
+                .param("email", user.getEmail())
+                .param("username", user.getUsername())
+                .param("password", user.getPassword())
+                .param("last_update", user.getLastUpdate())
+                .param("street_address", user.getAddress().getStreet())
+                .param("number_address", user.getAddress().getStreetNumber())
+                .param("complement_address", user.getAddress().getComplement())
+                .param("city_address", user.getAddress().getCity())
+                .param("state_address", user.getAddress().getState())
+                .param("zipcode_address", user.getAddress().getZipcode())
+                .param("user_type", user.getUserType().getCode())
+                .query(Long.class)
+                .single();
+
+        user.setId(generatedId);
+        return user;
+    }
+
+    @Override
+    public boolean exists(String field, String value) {
+        if (!ALLOWED_EXISTS_FIELDS.contains(field)) {
+            throw new IllegalArgumentException("Unsupported field for existence check: " + field);
+        }
+
+        String sql = "SELECT EXISTS(SELECT 1 FROM users WHERE " + field + " = :value)";
+
+        return this.jdbcClient
+                .sql(sql)
+                .param("value", value)
+                .query(Boolean.class)
+                .single();
+    }
+}

@@ -1,0 +1,23 @@
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# Maven target & build artifacts
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Local environment / secrets (caso use depois)
+.env
+application-local.properties
+application-dev.properties
+
+# OS files
+.DS_Store
+Thumbs.db
