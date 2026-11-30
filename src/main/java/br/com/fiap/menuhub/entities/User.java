@@ -5,7 +5,6 @@ import br.com.fiap.menuhub.dtos.UpdateUserRequestDTO;
 import br.com.fiap.menuhub.enums.UserType;
 import lombok.*;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 @Getter

@@ -2,7 +2,9 @@ package br.com.fiap.menuhub.controllers;
 
 import br.com.fiap.menuhub.dtos.CreateUserRequestDTO;
 import br.com.fiap.menuhub.dtos.CreateUserResponseDTO;
+import br.com.fiap.menuhub.dtos.SearchUserResponseDTO;
 import br.com.fiap.menuhub.dtos.UpdateUserRequestDTO;
+import br.com.fiap.menuhub.entities.User;
 import br.com.fiap.menuhub.services.UserService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -10,6 +12,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/users")
@@ -20,6 +24,14 @@ public class UserController {
 
     public UserController(UserService userService) {
         this.userService = userService;
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<SearchUserResponseDTO>> findByName(
+            @RequestParam(name = "name") String name
+    ) {
+        var users = this.userService.findByName(name);
+        return ResponseEntity.ok(users);
     }
 
     @PostMapping

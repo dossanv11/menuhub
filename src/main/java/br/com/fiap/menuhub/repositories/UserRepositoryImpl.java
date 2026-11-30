@@ -1,9 +1,14 @@
 package br.com.fiap.menuhub.repositories;
 
+import br.com.fiap.menuhub.entities.Address;
 import br.com.fiap.menuhub.entities.User;
+import br.com.fiap.menuhub.enums.UserType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Repository
@@ -16,6 +21,39 @@ public class UserRepositoryImpl implements  UserRepository {
     public UserRepositoryImpl(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
     }
+
+    @Override
+    public List<User> findByName(String name) {
+        var query = "SELECT * FROM users WHERE name ILIKE :name";
+        var pattern = "%" + name.trim() + "%";
+
+        return this.jdbcClient
+                .sql(query)
+                .param("name", pattern)
+                .query((rs, rowNum) -> {
+                    Address address = new Address(
+                            rs.getString("street_address"),
+                            rs.getString("number_address"),
+                            rs.getString("complement_address"),
+                            rs.getString("city_address"),
+                            rs.getString("state_address"),
+                            rs.getString("zipcode_address")
+                    );
+
+                    return new User(
+                            rs.getLong("id"),
+                            rs.getString("name"),
+                            rs.getString("email"),
+                            rs.getString("username"),
+                            rs.getString("password"),
+                            rs.getObject("last_update", OffsetDateTime.class),
+                            address,
+                            UserType.fromCode(rs.getInt("user_type"))
+                    );
+                })
+                .list();
+    }
+
 
     @Override
     public User save(User user) {

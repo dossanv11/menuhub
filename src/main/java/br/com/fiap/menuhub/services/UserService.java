@@ -2,6 +2,7 @@ package br.com.fiap.menuhub.services;
 
 import br.com.fiap.menuhub.dtos.CreateUserRequestDTO;
 import br.com.fiap.menuhub.dtos.CreateUserResponseDTO;
+import br.com.fiap.menuhub.dtos.SearchUserResponseDTO;
 import br.com.fiap.menuhub.dtos.UpdateUserRequestDTO;
 import br.com.fiap.menuhub.entities.User;
 import br.com.fiap.menuhub.exceptions.DuplicatedDataException;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -22,6 +24,13 @@ public class UserService {
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    public List<SearchUserResponseDTO> findByName(String name) {
+       return this.userRepository.findByName(name)
+               .stream()
+               .map(SearchUserResponseDTO::fromEntity)
+               .toList();
     }
 
     public CreateUserResponseDTO saveUser(CreateUserRequestDTO createUserRequestDTO) {
