@@ -64,6 +64,14 @@ public class UserRepositoryImpl implements  UserRepository {
                 .update();
     }
 
+    @Override
+    public Integer delete(Long id) {
+        return this.jdbcClient
+                .sql("DELETE FROM users WHERE id = :id")
+                .param("id", id)
+                .update();
+    }
+
 
     @Override
     public boolean exists(String field, Object value) {

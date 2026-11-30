@@ -44,9 +44,15 @@ public class UserService {
             throw new ResourceNotFoundException("User id not found");
         }
         validateDuplicatedData(updateUserRequestDTO.email(), updateUserRequestDTO.username());
-        var update = this.userRepository.update(new User(updateUserRequestDTO), id);
+        this.userRepository.update(new User(updateUserRequestDTO), id);
     }
 
+    public void deleteUser(Long id) {
+        if (!userRepository.exists("id", id)) {
+            throw new ResourceNotFoundException("User id not found");
+        }
+        userRepository.delete(id);
+    }
 
     private User prepareDtoToEntity(CreateUserRequestDTO createUserRequestDTO) {
         var userEntity =  new User(createUserRequestDTO);

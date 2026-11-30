@@ -41,4 +41,13 @@ public class UserController {
         this.userService.updateUser(updateUserRequestDTO, id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(
+            @PathVariable Long id
+    ) {
+        logger.info("Starting delete user flow...");
+        this.userService.deleteUser(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 }
