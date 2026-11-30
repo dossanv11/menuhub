@@ -5,7 +5,7 @@ CREATE TABLE users
     email              VARCHAR(150) NOT NULL UNIQUE,
     username           VARCHAR(50)  NOT NULL UNIQUE,
     password           VARCHAR(255) NOT NULL,
-    last_update        DATE,
+    last_update        TIMESTAMPTZ,
     street_address     VARCHAR(150) NOT NULL,
     number_address     VARCHAR(30)  NOT NULL,
     complement_address VARCHAR(100) NOT NULL,

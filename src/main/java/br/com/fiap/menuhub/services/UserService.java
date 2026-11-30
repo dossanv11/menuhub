@@ -2,8 +2,10 @@ package br.com.fiap.menuhub.services;
 
 import br.com.fiap.menuhub.dtos.CreateUserRequestDTO;
 import br.com.fiap.menuhub.dtos.CreateUserResponseDTO;
+import br.com.fiap.menuhub.dtos.UpdateUserRequestDTO;
 import br.com.fiap.menuhub.entities.User;
 import br.com.fiap.menuhub.exceptions.DuplicatedDataException;
+import br.com.fiap.menuhub.exceptions.ResourceNotFoundException;
 import br.com.fiap.menuhub.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,7 +25,7 @@ public class UserService {
     }
 
     public CreateUserResponseDTO saveUser(CreateUserRequestDTO createUserRequestDTO) {
-        validateDuplicatedData(createUserRequestDTO);
+        validateDuplicatedData(createUserRequestDTO.email(), createUserRequestDTO.username());
         User userToSave = prepareDtoToEntity(createUserRequestDTO);
         User userSaved = this.userRepository.save(userToSave);
         Assert.notNull(userSaved.getId(), "User COULD NOT BE CREATED");
@@ -37,6 +39,15 @@ public class UserService {
         );
     }
 
+    public void updateUser(UpdateUserRequestDTO updateUserRequestDTO, Long id) {
+        if (!userRepository.exists("id", id)) {
+            throw new ResourceNotFoundException("User id not found");
+        }
+        validateDuplicatedData(updateUserRequestDTO.email(), updateUserRequestDTO.username());
+        var update = this.userRepository.update(new User(updateUserRequestDTO), id);
+    }
+
+
     private User prepareDtoToEntity(CreateUserRequestDTO createUserRequestDTO) {
         var userEntity =  new User(createUserRequestDTO);
         userEntity.setPassword(passwordEncoder.encode(createUserRequestDTO.password()));
@@ -44,14 +55,14 @@ public class UserService {
         return userEntity;
     }
 
-    private void validateDuplicatedData(CreateUserRequestDTO createUserRequestDTO) {
+    private void validateDuplicatedData(String email, String username) {
         Map<String, String> duplicities = new LinkedHashMap<>();
 
-        if (userRepository.exists("email", createUserRequestDTO.email())) {
+        if (userRepository.exists("email", email)) {
             duplicities.put("email", "The value provided for 'email' is already in use.");
         }
 
-        if (userRepository.exists("username", createUserRequestDTO.username())) {
+        if (userRepository.exists("username", username)) {
             duplicities.put("username", "The value provided for 'username' is already in use.");
         }
 

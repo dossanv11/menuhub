@@ -9,7 +9,7 @@ import java.util.Set;
 @Repository
 public class UserRepositoryImpl implements  UserRepository {
 
-    private static final Set<String> ALLOWED_EXISTS_FIELDS = Set.of("email", "username");
+    private static final Set<String> ALLOWED_EXISTS_FIELDS = Set.of("email", "username", "id");
 
     private final JdbcClient jdbcClient;
 
@@ -44,7 +44,29 @@ public class UserRepositoryImpl implements  UserRepository {
     }
 
     @Override
-    public boolean exists(String field, String value) {
+    public Integer update(User user, Long id) {
+        return this.jdbcClient
+                .sql("UPDATE users SET name = :name, email = :email, username = :username, last_update = :last_update, street_address = :street_address, " +
+                        "number_address = :number_address, complement_address = :complement_address, city_address = :city_address, state_address = :state_address, zipcode_address = :zipcode_address, " +
+                        "user_type = :user_type WHERE id = :id")
+                .param("name", user.getName())
+                .param("email", user.getEmail())
+                .param("username", user.getUsername())
+                .param("last_update", user.getLastUpdate())
+                .param("street_address", user.getAddress().getStreet())
+                .param("number_address", user.getAddress().getStreetNumber())
+                .param("complement_address", user.getAddress().getComplement())
+                .param("city_address", user.getAddress().getCity())
+                .param("state_address", user.getAddress().getState())
+                .param("zipcode_address", user.getAddress().getZipcode())
+                .param("user_type", user.getUserType().getCode())
+                .param("id", id)
+                .update();
+    }
+
+
+    @Override
+    public boolean exists(String field, Object value) {
         if (!ALLOWED_EXISTS_FIELDS.contains(field)) {
             throw new IllegalArgumentException("Unsupported field for existence check: " + field);
         }
@@ -57,4 +79,5 @@ public class UserRepositoryImpl implements  UserRepository {
                 .query(Boolean.class)
                 .single();
     }
+
 }
