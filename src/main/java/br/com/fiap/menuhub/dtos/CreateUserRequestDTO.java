@@ -16,7 +16,7 @@ public record CreateUserRequestDTO(
         @NotNull(message = "Field address is required")
         @Valid
         AddressRequestDTO address,
-        @NotNull(message = "Field name is required")
+        @NotNull(message = "Field usertype is required")
         Integer userType
 ){
 }
