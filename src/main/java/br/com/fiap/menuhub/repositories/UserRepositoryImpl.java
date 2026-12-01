@@ -70,6 +70,16 @@ public class UserRepositoryImpl implements  UserRepository {
     }
 
     @Override
+    public int updatePasswordByUsername(String username, String encodedPassword, OffsetDateTime lastUpdate) {
+        return this.jdbcClient
+                .sql("UPDATE users SET password = :password, last_update = :lastUpdate WHERE username = :username")
+                .param("password", encodedPassword)
+                .param("lastUpdate", lastUpdate)
+                .param("username", username.trim())
+                .update();
+    }
+
+    @Override
     public User save(User user) {
         Long generatedId = this.jdbcClient
                 .sql("INSERT INTO users " +

@@ -1,7 +1,6 @@
 package br.com.fiap.menuhub.controllers;
 
 import br.com.fiap.menuhub.dtos.*;
-import br.com.fiap.menuhub.entities.User;
 import br.com.fiap.menuhub.services.UserService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -66,5 +65,13 @@ public class UserController {
     ) {
         LoginResponseDTO response = this.userService.validateLogin(loginRequestDTO);
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/change-password")
+    public ResponseEntity<Void> changePassword(
+            @RequestBody @Valid ChangePasswordRequestDTO changePasswordRequestDTO
+    ) {
+        this.userService.changePassword(changePasswordRequestDTO);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

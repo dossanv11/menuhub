@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
+import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +72,26 @@ public class UserService {
         }
 
         return new LoginResponseDTO("Authenticated successfully");
+    }
+
+    public void changePassword(ChangePasswordRequestDTO changePasswordRequestDTO) {
+        UserCredentials credentials = this.userRepository.findCredentialsByUsername(changePasswordRequestDTO.username())
+                .orElseThrow(() -> new InvalidCredentialException("Invalid username or password"));
+
+        if (!this.passwordEncoder.matches(changePasswordRequestDTO.currentPassword(), credentials.password())) {
+            throw new InvalidCredentialException("Invalid username or password");
+        }
+
+        String newEncodedPassword = this.passwordEncoder.encode(changePasswordRequestDTO.newPassword());
+        int updatedRows = this.userRepository.updatePasswordByUsername(
+                changePasswordRequestDTO.username(),
+                newEncodedPassword,
+                OffsetDateTime.now()
+        );
+
+        if (updatedRows == 0) {
+            throw new InvalidCredentialException("Invalid username or password");
+        }
     }
 
     private User prepareDtoToEntity(CreateUserRequestDTO createUserRequestDTO) {
