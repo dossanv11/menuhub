@@ -3,6 +3,7 @@ package br.com.fiap.menuhub.controllers.handlers;
 import br.com.fiap.menuhub.dtos.ErrorResponseDTO;
 import br.com.fiap.menuhub.dtos.ValidationErrorDTO;
 import br.com.fiap.menuhub.exceptions.DuplicatedDataException;
+import br.com.fiap.menuhub.exceptions.InvalidCredentialException;
 import br.com.fiap.menuhub.exceptions.ResourceNotFoundException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -43,6 +44,17 @@ public class ControllerExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(InvalidCredentialException.class)
+    public ResponseEntity<ErrorResponseDTO> handleInvalidCredentialException(InvalidCredentialException ex) {
+        ErrorResponseDTO body = new ErrorResponseDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

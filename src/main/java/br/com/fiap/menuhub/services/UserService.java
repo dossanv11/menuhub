@@ -1,13 +1,12 @@
 package br.com.fiap.menuhub.services;
 
-import br.com.fiap.menuhub.dtos.CreateUserRequestDTO;
-import br.com.fiap.menuhub.dtos.CreateUserResponseDTO;
-import br.com.fiap.menuhub.dtos.SearchUserResponseDTO;
-import br.com.fiap.menuhub.dtos.UpdateUserRequestDTO;
+import br.com.fiap.menuhub.dtos.*;
 import br.com.fiap.menuhub.entities.User;
 import br.com.fiap.menuhub.exceptions.DuplicatedDataException;
+import br.com.fiap.menuhub.exceptions.InvalidCredentialException;
 import br.com.fiap.menuhub.exceptions.ResourceNotFoundException;
 import br.com.fiap.menuhub.repositories.UserRepository;
+import br.com.fiap.menuhub.repositories.projections.UserCredentials;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
@@ -61,6 +60,17 @@ public class UserService {
             throw new ResourceNotFoundException("User id not found");
         }
         userRepository.delete(id);
+    }
+
+    public LoginResponseDTO validateLogin(LoginRequestDTO loginRequestDTO) {
+        UserCredentials credentials = this.userRepository.findCredentialsByUsername(loginRequestDTO.username())
+                .orElseThrow(() -> new InvalidCredentialException("Invalid username or password"));
+
+        if (!this.passwordEncoder.matches(loginRequestDTO.password(), credentials.password())) {
+            throw new InvalidCredentialException("Invalid username or password");
+        }
+
+        return new LoginResponseDTO("Authenticated successfully");
     }
 
     private User prepareDtoToEntity(CreateUserRequestDTO createUserRequestDTO) {

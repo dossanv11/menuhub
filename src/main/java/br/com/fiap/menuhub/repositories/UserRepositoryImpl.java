@@ -3,6 +3,7 @@ package br.com.fiap.menuhub.repositories;
 import br.com.fiap.menuhub.entities.Address;
 import br.com.fiap.menuhub.entities.User;
 import br.com.fiap.menuhub.enums.UserType;
+import br.com.fiap.menuhub.repositories.projections.UserCredentials;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -54,6 +55,19 @@ public class UserRepositoryImpl implements  UserRepository {
                 .list();
     }
 
+    @Override
+    public Optional<UserCredentials> findCredentialsByUsername(String username) {
+        return this.jdbcClient
+                .sql("SELECT id, username, password FROM users WHERE username = :username")
+                .param("username", username)
+                .query((rs, rowNum) ->
+                        new UserCredentials(
+                                rs.getLong("id"),
+                                rs.getString("username"),
+                                rs.getString("password")
+                        ))
+                .optional();
+    }
 
     @Override
     public User save(User user) {

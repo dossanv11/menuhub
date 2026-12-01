@@ -1,9 +1,6 @@
 package br.com.fiap.menuhub.controllers;
 
-import br.com.fiap.menuhub.dtos.CreateUserRequestDTO;
-import br.com.fiap.menuhub.dtos.CreateUserResponseDTO;
-import br.com.fiap.menuhub.dtos.SearchUserResponseDTO;
-import br.com.fiap.menuhub.dtos.UpdateUserRequestDTO;
+import br.com.fiap.menuhub.dtos.*;
 import br.com.fiap.menuhub.entities.User;
 import br.com.fiap.menuhub.services.UserService;
 import jakarta.validation.Valid;
@@ -61,5 +58,13 @@ public class UserController {
         logger.info("Starting delete user flow...");
         this.userService.deleteUser(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponseDTO> login(
+            @RequestBody @Valid LoginRequestDTO loginRequestDTO
+    ) {
+        LoginResponseDTO response = this.userService.validateLogin(loginRequestDTO);
+        return ResponseEntity.ok(response);
     }
 }
