@@ -1,0 +1,37 @@
+# Git e arquivos de controle de versão
+.git/
+.gitignore
+.gitattributes
+
+# Ambiente local
+.env
+.env.example
+*.local
+
+# Diretórios de build e dependências locais
+target/
+build/
+out/
+
+# IDEs e editores
+.idea/
+*.iml
+*.ipr
+*.iws
+.settings/
+.project
+.classpath
+
+# Logs, temporários e sistema operacional
+*.log
+logs/
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# Documentação e Docker (evita rebuilds desnecessários por mudança só em docs/compose)
+*.md
+docker-compose*.yml
+Dockerfile*
