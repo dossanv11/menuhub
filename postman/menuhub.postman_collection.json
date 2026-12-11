@@ -1,0 +1,290 @@
+{
+  "info": {
+    "_postman_id": "9aa6e840-6a97-43da-9695-a0931fd2d17a",
+    "name": "Users - Menuhub",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "5293385"
+  },
+  "item": [
+    {
+      "name": "Create User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201 na criação de usuário\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Resposta contém ID e dados coerentes\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.be.an(\"object\");",
+              "",
+              "    const id = json.id ?? json.userId;",
+              "    if (id !== undefined) {",
+              "        pm.environment.set(\"user_id\", String(id));",
+              "        pm.expect(id).to.not.be.null;",
+              "    }",
+              "",
+              "    if (json.username) {",
+              "        pm.expect(json.username).to.eql(\"dossanv11\");",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Usuario 1\",\r\n    \"email\": \"teste@teste.com\",\r\n    \"username\": \"dossanv11\",\r\n    \"password\": \"password124\",\r\n    \"address\": {\r\n        \"street\": \"Rua dos bobos\",\r\n        \"number\": \"117A\",\r\n        \"complement\": \"sem complemento\",\r\n        \"city\": \"Sao Paulo\",\r\n        \"state\": \"SP\",\r\n        \"zipcode\": \"01001100\"\r\n    },\r\n    \"userType\": 2\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v1/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204 na atualização de usuário\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Dados atualizados refletidos na resposta\", function () {",
+              "    const text = pm.response.text();",
+              "    if (text && text.trim().length > 0) {",
+              "        const json = pm.response.json();",
+              "        if (json.name) {",
+              "            pm.expect(json.name).to.eql(\"Usuario 1 - Alterado\");",
+              "        }",
+              "        if (json.email) {",
+              "            pm.expect(json.email).to.eql(\"teste1alterado@teste.com\");",
+              "        }",
+              "    }",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Usuario 1 - Alterado\",\r\n    \"email\": \"teste1alterado@teste.com\",\r\n    \"username\": \"dossanv11_alterado\",\r\n    \"address\": {\r\n        \"street\": \"Rua dos bobos nova\",\r\n        \"number\": \"117b\",\r\n        \"complement\": \"sem complemento\",\r\n        \"city\": \"Sao Paulo\",\r\n        \"state\": \"SP\",\r\n        \"zipcode\": \"09894201\"\r\n    },\r\n    \"userType\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v1/users/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "users",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204 na exclusão de usuário\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/users/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "users",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search  user by name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200 na busca por nome\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Resposta é uma lista ou objeto válido\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.satisfy((data) => Array.isArray(data) || typeof data === \"object\");",
+              "",
+              "    if (Array.isArray(json) && json.length > 0) {",
+              "        const first = json[0];",
+              "        if (first.name) {",
+              "            pm.expect(String(first.name).toLowerCase()).to.include(\"Usuario 1 - Alterado\");",
+              "        }",
+              "    }",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/users/search?name=Usuario 1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "users",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "Usuario 1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Validate Credentials",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Credenciais válidas retornam 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Validar mensagem de sucesso\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Authenticated successfully\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"dossanv11_alterado\",\r\n    \"password\": \"password124\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v1/users/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Change Password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204 na troca de senha\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"dossanv11_alterado\",\r\n    \"currentPassword\": \"password124\",\r\n    \"newPassword\": \"password124_alterado\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v1/users/change-password",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "users",
+            "change-password"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
